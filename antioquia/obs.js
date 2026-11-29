@@ -426,7 +426,7 @@ function renderQ() {
     <dt>Territorio</dt><dd>Los indicadores municipales se asignan por el municipio sede de la institución; con 15 municipios, el bloque territorial es exploratorio.</dd>
     <dt>Red cambiante</dt><dd>De 33 a 61 instituciones: las tendencias se estiman dentro de las instituciones y se verifican en la cohorte cerrada.</dd>
     <dt>Celdas pequeñas</dt><dd>Con n &lt; 30 no se muestra el porcentaje (CLSI M39).</dd></dl>`;
-  $('#qCita').innerHTML = `<div class="kick">Créditos</div><h2>Quiénes y cómo citar</h2><p><b>Laboratorio Departamental de Salud Pública</b> — Secretaría Seccional de Salud y Protección Social de Antioquia (custodio de los datos). <b>Universidad de Antioquia</b> — Doctorado en Epidemiología (análisis multinivel: Julián Camilo Galvis Ayala; Astrid Vanessa Cienfuegos Gallet, Escuela de Microbiología). <b>Powered by red GERMEN</b>.</p>
+  $('#qCita').innerHTML = `<div class="kick">Créditos</div><h2>Quiénes y cómo citar</h2><p><b>Laboratorio Departamental de Salud Pública</b> — Secretaría Seccional de Salud y Protección Social de Antioquia (custodio de los datos). <b>Universidad de Antioquia</b> — Doctorado en Epidemiología (análisis multinivel: Julián Camilo Galvis Ayala; Astrid Vanessa Cienfuegos Gallet, Escuela de Microbiología). Aliados: <b>Instituto Colombiano de Medicina Tropical</b> (ICMT) y <b>Universidad CES</b>. <b>Powered by red GERMEN</b>.</p>
     <p class="nota" style="margin-top:12px">Cita sugerida: Observatorio RAM Antioquia. Laboratorio Departamental de Salud Pública – SSSPSA, Universidad de Antioquia, red GERMEN. Vigilancia por laboratorio WHONET 2020–2025, interpretación CLSI 2025. Datos agregados y anonimizados, actualizados el ${O.generado}.</p>`;
 }
 

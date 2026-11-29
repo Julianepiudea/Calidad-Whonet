@@ -335,18 +335,22 @@ function renderX(soloYo) {
     {label: 'P10', data: Q(.1).map(pos), borderColor: 'transparent', pointRadius: 0, _b: 1},
     {label: 'P75', data: Q(.75).map(pos), borderColor: 'transparent', backgroundColor: acc + '47', fill: '+1', pointRadius: 0, _b: 1},
     {label: 'P25', data: Q(.25).map(pos), borderColor: 'transparent', pointRadius: 0, _b: 1},
-    ...L.map(l => ({label: 'Institución ' + l, _inst: l, data: linea(l), borderColor: faint, borderWidth: 1.1, pointRadius: 0, pointHoverRadius: 0, pointHitRadius: 7, spanGaps: true, tension: .25})),
-    {label: 'Mediana de la red', _med: 1, data: Q(.5).map(pos), borderColor: css('--tx'), borderDash: [7, 5], borderWidth: 2.4, pointRadius: 0, tension: .25},
-    {label: 'Institución ' + yo, _yo: 1, data: linea(yo), borderColor: acc, backgroundColor: acc, borderWidth: 4, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: css('--sup'), pointBorderWidth: 2, spanGaps: true, tension: .25}];
-  let hov = null;
-  const pinta = ch => { ch.data.datasets.forEach(d => { if (d._inst) { const on = d._inst === hov; d.borderColor = on ? css('--azul') : faint; d.borderWidth = on ? 3 : 1.1; } }); ch.update('none'); };
-  const ch = chart('xCh', {type: 'line', data: {labels: YRS, datasets: ds},
-    options: {maintainAspectRatio: false, animation: {duration: 700}, interaction: {mode: 'nearest', intersect: false},
+    ...L.map(l => ({label: 'Institución ' + l, _inst: l, data: linea(l), borderColor: faint, borderWidth: 1.1, pointRadius: 0, pointHoverRadius: 0, pointHitRadius: 7, spanGaps: true})),
+    {label: 'Mediana de la red', _med: 1, data: Q(.5).map(pos), borderColor: css('--tx'), borderDash: [7, 5], borderWidth: 2.4, pointRadius: 0},
+    {label: 'Institución ' + yo, _yo: 1, data: linea(yo), borderColor: acc, backgroundColor: acc, borderWidth: 4, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: css('--sup'), pointBorderWidth: 2, spanGaps: true}];
+  // resaltado al pasar el cursor: se dibuja encima con un plugin, sin ch.update() (evita bucles de eventos)
+  const hl = {id: 'hlInst', afterDatasetsDraw(c) { const h = c.$hov; if (!h) return; const i = c.data.datasets.findIndex(d => d._inst === h); if (i < 0) return;
+    const pts = c.getDatasetMeta(i).data.filter((p, k) => c.data.datasets[i].data[k] != null), x = c.ctx; if (!pts.length) return;
+    x.save(); x.strokeStyle = css('--azul'); x.lineWidth = 3; x.beginPath(); pts.forEach((p, k) => k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke();
+    x.fillStyle = css('--azul'); pts.forEach(p => { x.beginPath(); x.arc(p.x, p.y, 3.5, 0, 7); x.fill(); });
+    const u = pts[pts.length - 1]; x.font = "600 12px 'JetBrains Mono',monospace"; x.textAlign = 'right'; x.fillText(h, u.x - 8, u.y - 8); x.restore(); }};
+  chart('xCh', {type: 'line', data: {labels: YRS, datasets: ds}, plugins: [hl],
+    options: {maintainAspectRatio: false, animation: {duration: 600}, interaction: {mode: 'nearest', intersect: false},
       plugins: {filler: {drawTime: 'beforeDatasetsDraw'}, legend: {display: false},
-        tooltip: {filter: i => i.dataset._yo || i.dataset._med || (i.dataset._inst && i.dataset._inst === hov), itemSort: (a, b) => b.raw - a.raw,
+        tooltip: {filter: (i, k, all) => i.dataset._yo || i.dataset._med || (i.dataset._inst && i.dataset._inst === i.chart.$hov), itemSort: (a, b) => b.raw - a.raw,
           callbacks: {title: c => `${c[0].label} · ${rotX()}`, label: c => `${c.dataset.label}: ${f1(c.raw)} DDD/100 días-cama`}}},
-      onHover: (e, els, c) => { if (c._busy) return; const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); const h = el ? c.data.datasets[el.datasetIndex]._inst : null;
-        if (c._busy) return; e.native.target.style.cursor = h ? 'pointer' : 'default'; if (h !== hov) { hov = h; c._busy = true; try { pinta(c); } finally { c._busy = false; } } },
+      onHover: (e, els, c) => { const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); const h = el ? c.data.datasets[el.datasetIndex]._inst : null;
+        e.native.target.style.cursor = h ? 'pointer' : 'default'; if (h !== c.$hov) { c.$hov = h; c.draw(); } },
       onClick: (e, els, c) => { const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); if (el) { sel.value = c.data.datasets[el.datasetIndex]._inst; renderX(true); } },
       scales: {y: {type: log ? 'logarithmic' : 'linear', beginAtZero: !log, title: {display: true, text: 'DDD/100 días-cama ocupados' + (log ? ' (escala log)' : '')}}, x: {grid: {display: false}}}}});
   $('#xKick').textContent = `2020–2025 · ${rotX()}`;

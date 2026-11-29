@@ -138,8 +138,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:v
 /* === OBSERVATORIO RAM ANTIOQUIA: añadidos al diseño GERMEN ============================ */
 :root{--udea:#07612c;--udea-cla:#e3f2e8}
 .logo-udea{height:44px;width:auto}
-:root[data-theme="dark"] .logo-udea{filter:brightness(0) invert(1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-udea{filter:brightness(0) invert(1)}}
+:root[data-theme="dark"] .logo-udea{background:#fff;border-radius:8px;padding:3px 6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-udea{background:#fff;border-radius:8px;padding:3px 6px}}
 .powered{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--tx3);font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--borde);border-radius:10px;background:var(--sup)}
 .powered:hover{border-color:var(--germen)}
 .traz{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
@@ -182,12 +182,41 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:v
 .hero-in{background:linear-gradient(120deg,#01451f 0%,#026937 55%,#3a8f5c 100%)!important}
 :root{--s-hi:#026937}
 
+/* ---- consumo interactivo ---- */
+.xbar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;position:sticky;top:62px;z-index:4;padding:12px 18px!important}
+.xbar .f{display:flex;flex-direction:column;gap:4px}.xbar label{font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
+.xbar .sel{min-width:200px}
+.xleg{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--tx2);margin:6px 0 10px;align-items:center}
+.xleg i{display:inline-block;vertical-align:middle;margin-right:6px}
+.xleg .ln{width:22px;height:0;border-top:3px solid}.xleg .ln.yo{border-color:var(--germen)}.xleg .ln.med{border-color:var(--tx);border-top-style:dashed}.xleg .ln.otr{border-color:var(--borde2);border-top-width:1.5px}
+.xleg .bd{width:18px;height:12px;border-radius:3px}.xleg .b1{background:var(--germen);opacity:.28}.xleg .b2{background:var(--germen);opacity:.12}
+.xleg .aw{width:12px;height:12px;border-radius:3px}.aw.A,.awA{background:#3f9142}.aw.W,.awW{background:#d9a21b}.aw.R,.awR{background:#c0392b}
+.xleg .tk{width:3px;height:14px;background:var(--tx)}
+.pf h3{font:700 15px var(--f-body);margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline}.pf h3 span{font:500 12px var(--f-mono);color:var(--tx3)}
+.pfr{display:grid;grid-template-columns:170px 1fr 92px;gap:10px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--borde)}
+.pfr .n{font-size:13px;display:flex;align-items:center;gap:7px;min-width:0}.pfr .n i{flex:0 0 9px;height:9px;border-radius:2px}
+.pfr .tr{position:relative;height:16px;background:var(--sup2);border-radius:4px;overflow:visible}
+.pfr .tr b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .6s var(--ease)}
+.pfr .tr s{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--tx);border-radius:2px}
+.pfr .v{font:600 12.5px var(--f-mono);text-align:right;white-space:nowrap}.pfr .v small{display:block;font-weight:400;color:var(--tx3);font-size:11px}
+.pfr .v.hi{color:var(--er)}.pfr .v.lo{color:var(--ok)}
+.awrow{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;margin:6px 0}.awrow span{font-size:13px;color:var(--tx2)}
+.awbar{display:flex;height:24px;border-radius:6px;overflow:hidden;font:600 11px var(--f-mono);color:#fff}
+.awbar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:width .6s var(--ease)}
+@media (max-width:700px){.pfr{grid-template-columns:120px 1fr 78px}.awrow{grid-template-columns:1fr}}
+/* ---- aliados ---- */
+.aliados{max-width:1240px;margin:28px auto 0;padding:0 16px}
+.aliados-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px 38px;background:#fff;border:1px solid var(--borde);border-radius:18px;padding:20px 26px}
+.aliados img{width:auto;max-width:100%;object-fit:contain}
+.al-t{font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:#5d6b63;width:100%;text-align:center}
+.al-g{display:flex;align-items:center;gap:8px;text-decoration:none;font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:#5d6b63}
+
 </style>
 </head>
 <body>
 <header class="barra">
   <div class="barra-in">
-    <img class="logo logo-udea" src="img/udea.svg" alt="Universidad de Antioquia" height="44">
+    <img class="logo logo-udea" src="img/udea_micro.png" alt="Universidad de Antioquia · Escuela de Microbiología" height="46">
     <span class="marca-sep" aria-hidden="true"></span>
     <div class="titulo"><h1>Observatorio RAM Antioquia</h1><p id="hdrSub">Laboratorio Departamental de Salud Pública · SSSPSA · 2020–2025</p></div>
     <div class="barra-der">
@@ -290,16 +319,31 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:v
 
   <!-- CONSUMO -->
   <section id="pan-x" class="pan">
-    <div class="aviso">Consumo institucional de antibióticos de amplio espectro (ficha del evento 354, instituciones con UCI u hospitalización de adultos), en <b>DDD por 100 días-cama ocupados</b>, recalculado desde los gramos con una DDD fija. Cada institución es una letra.</div>
-    <div class="g2"><div class="tarjeta"><div class="kick">2020–2025</div><h2>Consumo por institución y año</h2><p class="sub">Cada línea es una institución anónima; la línea gruesa es la mediana de la red.</p><div style="position:relative;height:380px"><canvas id="xCh"></canvas></div></div>
-      <div class="tarjeta"><div class="kick">Cómo se lee</div><h2>Within y between</h2><div id="xTx"></div></div></div>
-    <div class="tarjeta"><div class="kick">Mi institución frente a la red</div><h2>Compare su consumo</h2>
-      <div class="frow"><div class="f"><label>Institución</label><select class="sel" id="xYo"></select></div></div>
+    <div class="aviso">Consumo hospitalario de antibióticos notificado al evento 354 (INS) por las instituciones con UCI u hospitalización de adultos, en <b>DDD por 100 días-cama ocupados</b>, recalculado desde los gramos con una DDD fija. Cada institución es una letra; solo usted conoce la suya.</div>
+    <div class="xbar tarjeta">
+      <div class="f"><label for="xInd">Indicador</label><select class="sel" id="xInd"></select></div>
+      <div class="f"><label>Servicio</label><div class="seg" id="xSvc" data-v="UCI"><button data-v="UCI" class="on">UCI adultos</button><button data-v="HOSP">Hospitalización no UCI</button></div></div>
+      <div class="f"><label for="xYo">Mi institución</label><select class="sel" id="xYo"></select></div>
+      <div class="f"><label>Escala</label><div class="seg" id="xEsc" data-v="lin"><button data-v="lin" class="on">Lineal</button><button data-v="log">Logarítmica</button></div></div>
+    </div>
+    <div class="tarjeta"><div class="kick" id="xKick">2020–2025</div><h2>La red, año a año</h2>
+      <p class="sub">Pase el cursor sobre una línea para ver la institución; haga clic para elegirla. La franja oscura reúne a la mitad central de la red (P25–P75) y la clara al 80 % (P10–P90).</p>
+      <div class="xleg"><span><i class="ln yo"></i>Mi institución</span><span><i class="ln med"></i>Mediana de la red</span><span><i class="bd b1"></i>P25–P75</span><span><i class="bd b2"></i>P10–P90</span><span><i class="ln otr"></i>Otras instituciones</span></div>
+      <div style="position:relative;height:420px"><canvas id="xCh"></canvas></div><p class="nota" id="xRedNota"></p></div>
+    <div class="tarjeta"><div class="kick">Mi institución frente a la red</div><h2>Between y within</h2>
       <div id="xStats" class="xstats"></div>
       <div class="g2"><div><h3 class="xh">Trayectoria frente a la red</h3><p class="sub">Su consumo por año, la mediana de la red y la franja entre los percentiles 25 y 75.</p><div style="position:relative;height:320px"><canvas id="xYoCh"></canvas></div></div>
         <div><h3 class="xh">Between: su nivel medio en la red</h3><p class="sub">Promedio 2020–2025 de cada institución, ordenado; la suya resaltada.</p><div style="position:relative;height:320px"><canvas id="xBeCh"></canvas></div></div></div>
-      <div><h3 class="xh">Within: cada año frente a su propio promedio</h3><p class="sub">Diferencia entre el consumo del año y el promedio de la institución (DDD/100 días-cama). Barras sobre cero: años con más consumo que su nivel habitual.</p><div style="position:relative;height:240px"><canvas id="xWiCh"></canvas></div></div>
+      <div><h3 class="xh">Within: cada año frente a su propio promedio</h3><p class="sub">Diferencia entre el consumo del año y el promedio de la institución. Barras sobre cero: años con más consumo que su nivel habitual.</p><div style="position:relative;height:220px"><canvas id="xWiCh"></canvas></div></div>
       <p class="nota" id="xYoNota"></p></div>
+    <div class="tarjeta"><div class="kick">Perfil por antibiótico · clasificación AWaRe de la OMS</div><h2>¿Qué antibióticos usa mi institución y cuánto, frente a la red?</h2>
+      <div class="frow"><div class="f"><label>Año</label><div class="seg" id="xAnio" data-v="2025"></div></div>
+        <div class="xleg" style="margin:0"><span><i class="aw A"></i>Access</span><span><i class="aw W"></i>Watch</span><span><i class="aw R"></i>Reserve</span><span><i class="tk"></i>Mediana de la red</span></div></div>
+      <div class="g2" id="xPerf"></div>
+      <h3 class="xh" style="margin-top:18px">Composición AWaRe del consumo</h3><p class="sub">Proporción de las DDD de su institución en cada grupo, frente a la red, en los antibióticos vigilados por el evento 354.</p>
+      <div id="xAw"></div>
+      <p class="nota">AWaRe (OMS, 2023): <b>Access</b>, primera línea y menor potencial de resistencia; <b>Watch</b>, mayor potencial de resistencia, prioridad de los PROA; <b>Reserve</b>, último recurso para multirresistentes. La meta de la OMS (≥ 60 % Access) se refiere al consumo total de un país; en UCI se espera más Watch y Reserve. El evento 354 no vigila todos los antibióticos: varios Access de uso hospitalario no están en la ficha. Ciprofloxacina, trimetoprim/sulfametoxazol, amikacina, ampicilina/sulbactam y amoxicilina/clavulánico solo se vigilan en hospitalización, y el panel se amplió en 2022–2023.</p></div>
+    <div class="tarjeta"><div class="kick">Cómo se lee</div><h2>Within y between</h2><div id="xTx"></div></div>
   </section>
 
   <!-- METODOLOGIA -->
@@ -308,6 +352,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:v
     <div class="g2"><div class="tarjeta" id="qLim"></div><div class="tarjeta" id="qCita"></div></div>
   </section>
 </main>
+<section class="aliados"><div class="aliados-in"><span class="al-t">Una iniciativa de</span>
+  <img src="img/gobernacion.png" alt="Gobernación de Antioquia · Secretaría Seccional de Salud y Protección Social" height="64">
+  <img src="img/udea_micro.png" alt="Universidad de Antioquia · Escuela de Microbiología" height="52">
+  <img src="img/icmt.png" alt="Instituto Colombiano de Medicina Tropical" height="60">
+  <img src="img/ces.png" alt="Universidad CES" height="60">
+  <a href="https://julianepiudea.github.io/Calidad-Whonet/tablero/" target="_blank" rel="noopener" class="al-g"><span>powered by</span><img src="img/logo_germen.png" alt="red GERMEN" height="30"></a></div></section>
 <footer id="pie"></footer>
 <script src="vendor/chart.umd.js"></script>
 <script src="datos_obs.js"></script>

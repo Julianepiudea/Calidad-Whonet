@@ -307,40 +307,101 @@ function renderA() {
 }
 
 // ======================================================================= CONSUMO
-function renderX() {
-  colores(); const L = [...new Set(CONS.map(r => r.letra))].sort(), med = YRS.map(y => { const v = CONS.filter(r => r.anio === y && r.ddd != null).map(r => r.ddd).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; });
-  chart('xCh', {type: 'line', data: {labels: YRS, datasets: [...L.map(l => ({label: 'Institución ' + l, data: YRS.map(y => (CONS.find(r => r.letra === l && r.anio === y) || {}).ddd ?? null), borderColor: css('--borde2'), borderWidth: 1.2, pointRadius: 0, spanGaps: true})),
-    {label: 'Mediana de la red', data: med, borderColor: css('--germen'), borderWidth: 4, pointRadius: 4}]},
-    options: {maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${f1(c.raw)} DDD/100 días-cama`}}}, scales: {y: {type: 'logarithmic', title: {display: true, text: 'DDD/100 días-cama ocupados (escala log)'}}}}});
-  $('#xTx').innerHTML = `<p>Cada institución tiene un nivel medio de consumo (<b>between</b>) y años por encima o por debajo de ese nivel (<b>within</b>).</p>
-    <p style="margin-top:10px"><b>Within</b> compara a la institución consigo misma: no lo confunden su complejidad, su población ni su cultura de prescripción. <b>Between</b> compara instituciones y sí es vulnerable a esa confusión.</p>
-    <p style="margin-top:10px">En el análisis, el within de carbapenémicos se asoció con la resistencia de ${it('P. aeruginosa')} (OR ${f1(M.pae_carb.cw[0], 2)} por 10 DDD/100 días-cama); el between, con la de ${it('K. pneumoniae')} (OR ${f1(M.kpn_carb.cb[0], 2)}).</p>
-    <p style="margin-top:10px">Abajo, cada institución puede ver su propio between (su promedio frente al de las demás) y su within (cada año frente a su promedio).</p>
-    <p class="nota" style="margin-top:12px">Se excluyeron 9 institución-año con menos de 6 meses reportados o días-cama inverosímiles. Consumo global de amplio espectro; los modelos usan la familia de cada trazador.</p>`;
-  renderXYo();
+// Global (amplio espectro, todos los servicios) desde O.consumo; por antibiótico y servicio desde O.cab.
+const CAB = O.cab ? filas(O.cab.d) : [], ABX = O.cab ? filas(O.cab.ab).filter(a => !['imi', 'dori'].includes(a.ab)) : [];
+const ABN = Object.fromEntries(ABX.map(a => [a.ab, a])), AWC = {Access: '#3f9142', Watch: '#d9a21b', Reserve: '#c0392b'};
+const qnt = (a, p) => { const b = a.filter(v => v != null).sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * p, k = Math.floor(i); return b[k] + (b[Math.min(k + 1, b.length - 1)] - b[k]) * (i - k); };
+function initX() {
+  $('#xInd').innerHTML = `<option value="global">Amplio espectro (global, todos los servicios)</option>` + ['Access', 'Watch', 'Reserve'].map(g => `<optgroup label="${g}">${ABX.filter(a => a.aware === g).map(a => `<option value="${a.ab}">${a.nombre}</option>`).join('')}</optgroup>`).join('');
+  $('#xInd').value = 'mer'; $('#xInd').onchange = renderX; seg('#xSvc', renderX); seg('#xEsc', renderX); $('#xYo').onchange = () => renderX(true);
+  $('#xAnio').innerHTML = YRS.map(y => `<button data-v="${y}" class="${y === 2025 ? 'on' : ''}">${y}</button>`).join(''); seg('#xAnio', renderPerf);
 }
-
-function renderXYo() {
-  const L = [...new Set(CONS.filter(r => r.ddd != null).map(r => r.letra))].sort(), sel = $('#xYo');
-  if (!sel.options.length) { sel.innerHTML = L.map(l => `<option>${l}</option>`).join(''); sel.onchange = renderXYo; }
-  const yo = sel.value, v = l => CONS.filter(r => r.letra === l && r.ddd != null), media = l => { const x = v(l); return x.reduce((a, r) => a + r.ddd, 0) / x.length; };
-  const q = (a, p) => { const b = [...a].sort((x, y) => x - y), i = (b.length - 1) * p, k = Math.floor(i); return b.length ? b[k] + (b[Math.min(k + 1, b.length - 1)] - b[k]) * (i - k) : null; };
-  const anio = y => CONS.filter(r => r.anio === y && r.ddd != null).map(r => r.ddd), mio = YRS.map(y => (v(yo).find(r => r.anio === y) || {}).ddd ?? null);
+function serieX() {   // [{letra, anio, ddd}] del indicador y servicio elegidos
+  const ind = $('#xInd').value, svc = segV('#xSvc');
+  return ind === 'global' ? CONS.filter(r => r.ddd != null) : CAB.filter(r => r.a === ind && r.s === svc).map(r => ({letra: r.l, anio: r.t, ddd: r.v}));
+}
+function rotX() { const ind = $('#xInd').value; return ind === 'global' ? 'Amplio espectro (global)' : `${ABN[ind].nombre} · ${segV('#xSvc') === 'UCI' ? 'UCI adultos' : 'hospitalización no UCI'}`; }
+function renderX(soloYo) {
+  colores(); const ind = $('#xInd').value, S = serieX();
+  $('#xSvc').style.opacity = ind === 'global' ? .45 : 1; $('#xSvc').style.pointerEvents = ind === 'global' ? 'none' : '';
+  const L = [...new Set(S.map(r => r.letra))].sort((a, b) => a.length - b.length || a.localeCompare(b)), sel = $('#xYo'), prev = sel.value;
+  sel.innerHTML = L.length ? L.map(l => `<option>${l}</option>`).join('') : '<option value="">— sin datos —</option>';
+  if (L.includes(prev)) sel.value = prev;
+  const yo = sel.value, acc = css('--germen'), faint = css('--borde2'), log = segV('#xEsc') === 'log';
+  const anio = y => S.filter(r => r.anio === y).map(r => r.ddd), Q = p => YRS.map(y => qnt(anio(y), p)), pos = v => log ? (v > 0 ? v : null) : v;
+  const linea = l => YRS.map(y => { const r = S.find(x => x.letra === l && x.anio === y); return r ? pos(r.ddd) : null; });
+  const ds = [
+    {label: 'P90', data: Q(.9).map(pos), borderColor: 'transparent', backgroundColor: acc + '1f', fill: '+1', pointRadius: 0, _b: 1},
+    {label: 'P10', data: Q(.1).map(pos), borderColor: 'transparent', pointRadius: 0, _b: 1},
+    {label: 'P75', data: Q(.75).map(pos), borderColor: 'transparent', backgroundColor: acc + '47', fill: '+1', pointRadius: 0, _b: 1},
+    {label: 'P25', data: Q(.25).map(pos), borderColor: 'transparent', pointRadius: 0, _b: 1},
+    ...L.map(l => ({label: 'Institución ' + l, _inst: l, data: linea(l), borderColor: faint, borderWidth: 1.1, pointRadius: 0, pointHoverRadius: 0, pointHitRadius: 7, spanGaps: true, tension: .25})),
+    {label: 'Mediana de la red', _med: 1, data: Q(.5).map(pos), borderColor: css('--tx'), borderDash: [7, 5], borderWidth: 2.4, pointRadius: 0, tension: .25},
+    {label: 'Institución ' + yo, _yo: 1, data: linea(yo), borderColor: acc, backgroundColor: acc, borderWidth: 4, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: css('--sup'), pointBorderWidth: 2, spanGaps: true, tension: .25}];
+  let hov = null;
+  const pinta = ch => { ch.data.datasets.forEach(d => { if (d._inst) { const on = d._inst === hov; d.borderColor = on ? css('--azul') : faint; d.borderWidth = on ? 3 : 1.1; } }); ch.update('none'); };
+  const ch = chart('xCh', {type: 'line', data: {labels: YRS, datasets: ds},
+    options: {maintainAspectRatio: false, animation: {duration: 700}, interaction: {mode: 'nearest', intersect: false},
+      plugins: {filler: {drawTime: 'beforeDatasetsDraw'}, legend: {display: false},
+        tooltip: {filter: i => i.dataset._yo || i.dataset._med || (i.dataset._inst && i.dataset._inst === hov), itemSort: (a, b) => b.raw - a.raw,
+          callbacks: {title: c => `${c[0].label} · ${rotX()}`, label: c => `${c.dataset.label}: ${f1(c.raw)} DDD/100 días-cama`}}},
+      onHover: (e, els, c) => { const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); const h = el ? c.data.datasets[el.datasetIndex]._inst : null;
+        e.native.target.style.cursor = h ? 'pointer' : 'default'; if (h !== hov) { hov = h; pinta(c); } },
+      onClick: (e, els, c) => { const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); if (el) { sel.value = c.data.datasets[el.datasetIndex]._inst; renderX(true); } },
+      scales: {y: {type: log ? 'logarithmic' : 'linear', beginAtZero: !log, title: {display: true, text: 'DDD/100 días-cama ocupados' + (log ? ' (escala log)' : '')}}, x: {grid: {display: false}}}}});
+  $('#xKick').textContent = `2020–2025 · ${rotX()}`;
+  const nI = YRS.map(y => anio(y).length);
+  $('#xRedNota').textContent = `Instituciones con dato por año: ${YRS.map((y, i) => `${y}: ${nI[i]}`).join(' · ')}. La red cambió en el periodo: parte del movimiento de la mediana refleja instituciones que entran o salen. ${log ? 'En escala logarítmica se omiten los valores en cero.' : ''}`;
+  renderXYo(S); renderPerf();
+  if (!soloYo) $('#xTx').innerHTML = textoX();
+}
+function renderXYo(S) {
+  S = S || serieX(); const yo = $('#xYo').value; if (!yo) { $('#xStats').innerHTML = ''; return; }
+  const v = l => S.filter(r => r.letra === l), media = l => { const x = v(l); return x.reduce((a, r) => a + r.ddd, 0) / x.length; };
+  const anio = y => S.filter(r => r.anio === y).map(r => r.ddd), mio = YRS.map(y => (v(yo).find(r => r.anio === y) || {}).ddd ?? null), acc = css('--germen');
   chart('xYoCh', {type: 'line', data: {labels: YRS, datasets: [
-    {label: 'P25–P75 de la red', data: YRS.map(y => q(anio(y), .75)), borderColor: 'transparent', backgroundColor: css('--germen-cla'), fill: '+1', pointRadius: 0},
-    {label: 'P25', data: YRS.map(y => q(anio(y), .25)), borderColor: 'transparent', pointRadius: 0},
-    {label: 'Mediana de la red', data: YRS.map(y => q(anio(y), .5)), borderColor: css('--tx3'), borderDash: [6, 4], borderWidth: 2, pointRadius: 0},
-    {label: 'Institución ' + yo, data: mio, borderColor: css('--germen'), backgroundColor: css('--germen'), borderWidth: 3.5, pointRadius: 5, spanGaps: true}]},
+    {label: 'P25–P75 de la red', data: YRS.map(y => qnt(anio(y), .75)), borderColor: 'transparent', backgroundColor: css('--germen-cla'), fill: '+1', pointRadius: 0},
+    {label: 'P25', data: YRS.map(y => qnt(anio(y), .25)), borderColor: 'transparent', pointRadius: 0},
+    {label: 'Mediana de la red', data: YRS.map(y => qnt(anio(y), .5)), borderColor: css('--tx3'), borderDash: [6, 4], borderWidth: 2, pointRadius: 0},
+    {label: 'Institución ' + yo, data: mio, borderColor: acc, backgroundColor: acc, borderWidth: 3.5, pointRadius: 5, spanGaps: true}]},
     options: {maintainAspectRatio: false, plugins: {filler: {drawTime: 'beforeDatasetsDraw'}, legend: {labels: {filter: i => i.text !== 'P25'}}, tooltip: {filter: i => i.dataset.label !== 'P25', callbacks: {label: c => `${c.dataset.label}: ${f1(c.raw)}`}}}, scales: {y: {beginAtZero: true, title: {display: true, text: 'DDD/100 días-cama'}}}}});
-  const M_ = L.map(l => ({l, m: media(l)})).sort((a, b) => a.m - b.m), mr = M_.reduce((a, r) => a + r.m, 0) / M_.length, pos = M_.findIndex(r => r.l === yo) + 1, mm = media(yo);
-  chart('xBeCh', {type: 'bar', data: {labels: M_.map(r => r.l), datasets: [{data: M_.map(r => r.m), backgroundColor: M_.map(r => r.l === yo ? css('--germen') : css('--borde2'))}]},
-    options: {maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {title: c => 'Institución ' + c[0].label, label: c => `Promedio: ${f1(c.raw)} DDD/100 días-cama`}}}, scales: {x: {ticks: {autoSkip: false, font: {size: 9}}}, y: {beginAtZero: true, title: {display: true, text: 'Promedio 2020–2025'}}}}});
+  const L = [...new Set(S.map(r => r.letra))], M_ = L.map(l => ({l, m: media(l)})).sort((a, b) => a.m - b.m), mr = M_.reduce((a, r) => a + r.m, 0) / M_.length, pos = M_.findIndex(r => r.l === yo) + 1, mm = media(yo);
+  chart('xBeCh', {type: 'bar', data: {labels: M_.map(r => r.l), datasets: [{data: M_.map(r => r.m), backgroundColor: M_.map(r => r.l === yo ? acc : css('--borde2')), borderRadius: 3}]},
+    options: {maintainAspectRatio: false, onClick: (e, els, c) => { if (els.length) { $('#xYo').value = c.data.labels[els[0].index]; renderX(true); } },
+      plugins: {legend: {display: false}, tooltip: {callbacks: {title: c => 'Institución ' + c[0].label, label: c => `Promedio: ${f1(c.raw)} DDD/100 días-cama`}}}, scales: {x: {ticks: {autoSkip: false, font: {size: 9}}, grid: {display: false}}, y: {beginAtZero: true, title: {display: true, text: 'Promedio 2020–2025'}}}}});
   const dev = mio.map(x => x == null ? null : x - mm);
-  chart('xWiCh', {type: 'bar', data: {labels: YRS, datasets: [{data: dev, backgroundColor: dev.map(x => x > 0 ? css('--er') : css('--ok'))}]},
-    options: {maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${sg(c.raw, 1)} frente a su promedio`}}}, scales: {y: {title: {display: true, text: 'Desviación within'}}}}});
+  chart('xWiCh', {type: 'bar', data: {labels: YRS, datasets: [{data: dev, backgroundColor: dev.map(x => x > 0 ? css('--er') : css('--ok')), borderRadius: 4}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => `${sg(c.raw, 1)} frente a su promedio`}}}, scales: {y: {title: {display: true, text: 'Desviación within'}}, x: {grid: {display: false}}}}});
   const ult = v(yo).sort((a, b) => b.anio - a.anio)[0];
   $('#xStats').innerHTML = [[f1(mm), 'promedio institucional (between)'], [`${pos} de ${M_.length}`, 'posición en la red, de menor a mayor'], [sg(mm - mr, 1), 'diferencia con el promedio de la red'], [ult ? `${f1(ult.ddd)} (${ult.anio})` : '—', 'último año reportado']].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
-  $('#xYoNota').textContent = `Promedio de la red (promedio de los promedios institucionales): ${f1(mr)} DDD/100 días-cama. Between = promedio de la institución menos el de la red; within = consumo del año menos el promedio de la institución; son las dos variables del modelo de presión antibiótica. La red es heterogénea en complejidad: una posición alta no indica por sí sola uso inadecuado.`;
+  $('#xYoNota').textContent = `${rotX()}. Promedio de la red (promedio de los promedios institucionales): ${f1(mr)} DDD/100 días-cama. Between = promedio de la institución menos el de la red; within = consumo del año menos el promedio de la institución. La red es heterogénea en complejidad: una posición alta no indica por sí sola uso inadecuado.`;
+}
+function renderPerf() {
+  const yo = $('#xYo').value, y = +segV('#xAnio'); if (!CAB.length) return;
+  const bloque = svc => {
+    const R = ABX.map(a => { const red = CAB.filter(r => r.a === a.ab && r.s === svc && r.t === y).map(r => r.v); const mio = CAB.find(r => r.a === a.ab && r.s === svc && r.t === y && r.l === yo);
+      return {a, red: red.length ? qnt(red, .5) : null, n: red.length, v: mio ? mio.v : null}; }).filter(r => r.n >= 3 && (r.v != null || r.red > 0));
+    if (!R.length) return `<div class="pf"><h3>${svc === 'UCI' ? 'UCI adultos' : 'Hospitalización no UCI'}</h3><p class="nota">Sin datos de la red en ${y}.</p></div>`;
+    R.sort((p, q) => ({Access: 0, Watch: 1, Reserve: 2})[p.a.aware] - ({Access: 0, Watch: 1, Reserve: 2})[q.a.aware] || (q.red || 0) - (p.red || 0));
+    const mx = Math.max(...R.map(r => Math.max(r.v || 0, r.red || 0))) * 1.08 || 1, tiene = R.some(r => r.v != null);
+    return `<div class="pf"><h3>${svc === 'UCI' ? 'UCI adultos' : 'Hospitalización no UCI'}<span>${tiene ? 'Institución ' + yo : 'la institución ' + yo + ' no reporta este servicio'} · ${y}</span></h3>${R.map(r => {
+      const ratio = r.v != null && r.red > 0 ? r.v / r.red : null, cl = ratio == null ? '' : ratio >= 1.5 ? 'hi' : ratio <= .67 ? 'lo' : '';
+      return `<div class="pfr" title="${r.a.nombre} (${r.a.aware}) · red: mediana ${f1(r.red)} en ${r.n} instituciones"><div class="n"><i style="background:${AWC[r.a.aware]}"></i>${r.a.nombre}</div>
+        <div class="tr"><b style="width:${r.v == null ? 0 : 100 * r.v / mx}%;background:${AWC[r.a.aware]}"></b>${r.red != null ? `<s style="left:calc(${100 * r.red / mx}% - 1px)"></s>` : ''}</div>
+        <div class="v ${cl}">${r.v == null ? '—' : f1(r.v)}<small>red ${f1(r.red)}</small></div></div>`; }).join('')}</div>`;
+  };
+  $('#xPerf').innerHTML = bloque('UCI') + bloque('HOSP');
+  const comp = (svc, quien) => { const F = CAB.filter(r => r.s === svc && r.t === y && ABN[r.a] && (quien ? r.l === quien : true)); const t = {Access: 0, Watch: 0, Reserve: 0};
+    F.forEach(r => t[ABN[r.a].aware] += r.v); const s = t.Access + t.Watch + t.Reserve; return s > 0 ? Object.fromEntries(Object.entries(t).map(([k, v]) => [k, 100 * v / s])) : null; };
+  const barra = (lab, c) => `<div class="awrow"><span>${lab}</span>${c ? `<div class="awbar">${['Access', 'Watch', 'Reserve'].map(g => `<div style="width:${c[g]}%;background:${AWC[g]}" title="${g}: ${f1(c[g], 1)} %">${c[g] >= 8 ? `${g} ${f1(c[g], 0)} %` : ''}</div>`).join('')}</div>` : '<span class="nota">sin datos</span>'}</div>`;
+  $('#xAw').innerHTML = ['UCI', 'HOSP'].map(svc => { const nm = svc === 'UCI' ? 'UCI' : 'Hospitalización'; return barra(`${nm} · institución ${yo}`, comp(svc, yo)) + barra(`${nm} · red`, comp(svc)); }).join('');
+}
+function textoX() {
+  return `<p>Cada institución tiene un nivel medio de consumo (<b>between</b>) y años por encima o por debajo de ese nivel (<b>within</b>).</p>
+    <p style="margin-top:10px"><b>Within</b> compara a la institución consigo misma: no lo confunden su complejidad, su población ni su cultura de prescripción. <b>Between</b> compara instituciones y sí es vulnerable a esa confusión.</p>
+    <p style="margin-top:10px">En el análisis multinivel, el within de carbapenémicos se asoció con la resistencia de ${it('P. aeruginosa')} (OR ${f1(M.pae_carb.cw[0], 2)} por 10 DDD/100 días-cama); el between, con la de ${it('K. pneumoniae')} (OR ${f1(M.kpn_carb.cb[0], 2)}).</p>
+    <p style="margin-top:10px">Use el selector de indicador para cambiar entre el consumo global de amplio espectro, que fue la exposición del análisis, y cada antibiótico por servicio.</p>
+    <p class="nota" style="margin-top:12px">Se excluyeron los institución-año con menos de 6 meses reportados o días-cama inverosímiles. Las instituciones con varias sedes o UCI tercerizada suman el consumo de todas sus unidades notificadoras.</p>`;
 }
 
 // ======================================================================= METODOLOGÍA Y CALIDAD
@@ -376,7 +437,7 @@ $('#btnTema').onclick = () => { const r = document.documentElement, osc = r.data
 try { const t = localStorage.getItem('obs-ram-tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 $('#heroK').innerHTML = [[f0(RED.reduce((s, r) => s + r.n, 0)), 'primeros aislamientos'], ['10', 'subregiones'], ['2020–2025', 'CLSI 2025']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
 $('#pie').innerHTML = `Observatorio RAM Antioquia · Laboratorio Departamental de Salud Pública – SSSPSA · Universidad de Antioquia · powered by red GERMEN. Datos agregados y anonimizados de WHONET 2020–2025, actualizados el ${O.generado}. Primer aislamiento por paciente, especie y año (CLSI M39), sin tamización; CIM de sistemas automatizados reinterpretadas con CLSI 2025.`;
-initS(); initT(); initM(); initC(); initA(); renderR();
+initS(); initT(); initM(); initC(); initA(); initX(); renderR();
 // enlaces directos: #t, #c, #a/cons (vista del análisis), #s/cim (espectro de CIM)
 const [h0, h1] = location.hash.slice(1).split('/'), b0 = document.querySelector(`.tab[data-p="${h0}"]`);
 if (h0 === 'a' && h1) { const sb = document.querySelector(`#aVista button[data-v="${h1}"]`); if (sb) sb.click(); }

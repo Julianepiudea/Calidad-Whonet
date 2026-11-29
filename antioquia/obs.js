@@ -345,8 +345,8 @@ function renderX(soloYo) {
       plugins: {filler: {drawTime: 'beforeDatasetsDraw'}, legend: {display: false},
         tooltip: {filter: i => i.dataset._yo || i.dataset._med || (i.dataset._inst && i.dataset._inst === hov), itemSort: (a, b) => b.raw - a.raw,
           callbacks: {title: c => `${c[0].label} · ${rotX()}`, label: c => `${c.dataset.label}: ${f1(c.raw)} DDD/100 días-cama`}}},
-      onHover: (e, els, c) => { const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); const h = el ? c.data.datasets[el.datasetIndex]._inst : null;
-        e.native.target.style.cursor = h ? 'pointer' : 'default'; if (h !== hov) { hov = h; pinta(c); } },
+      onHover: (e, els, c) => { if (c._busy) return; const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); const h = el ? c.data.datasets[el.datasetIndex]._inst : null;
+        if (c._busy) return; e.native.target.style.cursor = h ? 'pointer' : 'default'; if (h !== hov) { hov = h; c._busy = true; try { pinta(c); } finally { c._busy = false; } } },
       onClick: (e, els, c) => { const el = els.find(x => c.data.datasets[x.datasetIndex]._inst); if (el) { sel.value = c.data.datasets[el.datasetIndex]._inst; renderX(true); } },
       scales: {y: {type: log ? 'logarithmic' : 'linear', beginAtZero: !log, title: {display: true, text: 'DDD/100 días-cama ocupados' + (log ? ' (escala log)' : '')}}, x: {grid: {display: false}}}}});
   $('#xKick').textContent = `2020–2025 · ${rotX()}`;

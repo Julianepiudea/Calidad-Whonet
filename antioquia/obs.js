@@ -341,8 +341,8 @@ function renderX(soloYo) {
   // resaltado al pasar el cursor: se dibuja encima con un plugin, sin ch.update() (evita bucles de eventos)
   const hl = {id: 'hlInst', afterDatasetsDraw(c) { const h = c.$hov; if (!h) return; const i = c.data.datasets.findIndex(d => d._inst === h); if (i < 0) return;
     const pts = c.getDatasetMeta(i).data.filter((p, k) => c.data.datasets[i].data[k] != null), x = c.ctx; if (!pts.length) return;
-    x.save(); x.strokeStyle = css('--azul'); x.lineWidth = 3; x.beginPath(); pts.forEach((p, k) => k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke();
-    x.fillStyle = css('--azul'); pts.forEach(p => { x.beginPath(); x.arc(p.x, p.y, 3.5, 0, 7); x.fill(); });
+    x.save(); x.strokeStyle = '#c8641e'; x.lineWidth = 3; x.beginPath(); pts.forEach((p, k) => k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)); x.stroke();
+    x.fillStyle = '#c8641e'; pts.forEach(p => { x.beginPath(); x.arc(p.x, p.y, 3.5, 0, 7); x.fill(); });
     const u = pts[pts.length - 1]; x.font = "600 12px 'JetBrains Mono',monospace"; x.textAlign = 'right'; x.fillText(h, u.x - 8, u.y - 8); x.restore(); }};
   chart('xCh', {type: 'line', data: {labels: YRS, datasets: ds}, plugins: [hl],
     options: {maintainAspectRatio: false, animation: {duration: 600}, interaction: {mode: 'nearest', intersect: false},
@@ -389,7 +389,7 @@ function renderPerf() {
     R.sort((p, q) => ({Access: 0, Watch: 1, Reserve: 2})[p.a.aware] - ({Access: 0, Watch: 1, Reserve: 2})[q.a.aware] || (q.red || 0) - (p.red || 0));
     const mx = Math.max(...R.map(r => Math.max(r.v || 0, r.red || 0))) * 1.08 || 1, tiene = R.some(r => r.v != null);
     return `<div class="pf"><h3>${svc === 'UCI' ? 'UCI adultos' : 'Hospitalización no UCI'}<span>${tiene ? 'Institución ' + yo : 'la institución ' + yo + ' no reporta este servicio'} · ${y}</span></h3>${R.map(r => {
-      const ratio = r.v != null && r.red > 0 ? r.v / r.red : null, cl = ratio == null ? '' : ratio >= 1.5 ? 'hi' : ratio <= .67 ? 'lo' : '';
+      const ratio = r.v != null && r.red > 0 ? r.v / r.red : null, dif = r.v != null && r.red != null ? r.v - r.red : 0, cl = ratio == null || Math.abs(dif) < .5 ? '' : ratio >= 1.5 ? 'hi' : ratio <= .67 ? 'lo' : '';
       return `<div class="pfr" title="${r.a.nombre} (${r.a.aware}) · red: mediana ${f1(r.red)} en ${r.n} instituciones"><div class="n"><i style="background:${AWC[r.a.aware]}"></i>${r.a.nombre}</div>
         <div class="tr"><b style="width:${r.v == null ? 0 : 100 * r.v / mx}%;background:${AWC[r.a.aware]}"></b>${r.red != null ? `<s style="left:calc(${100 * r.red / mx}% - 1px)"></s>` : ''}</div>
         <div class="v ${cl}">${r.v == null ? '—' : f1(r.v)}<small>red ${f1(r.red)}</small></div></div>`; }).join('')}</div>`;
